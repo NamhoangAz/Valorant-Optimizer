@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Valorant Optimize — Web Control</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+<div class="grid-overlay" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" role="img" aria-label="Valorant Optimize">
+      <path d="M6 6h10l8 21 8-21h10L28 44h-8L6 6z" fill="currentColor"/>
+      <path d="M18 6h12l-6 15-6-15z" fill="#0B1119"/>
+      <path d="M2 24h5M41 24h5" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <div class="brand-text">
+      <p class="brand-kicker">SYSTEM TUNING CONSOLE</p>
+      <h1 class="brand-title">VALORANT <span>OPTIMIZE</span></h1>
+    </div>
+  </div>
+
+  <div class="topbar-meta">
+    <span class="chip chip-accent" id="edition-chip">FULL ACCESS</span>
+    <span class="chip" id="admin-chip" data-state="unknown">
+      <span class="dot" aria-hidden="true"></span><span id="admin-text">Đang kiểm tra quyền…</span>
+    </span>
+    <button class="btn btn-ghost" type="button" data-action="refresh">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3.2h-3.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      Làm mới
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Khu vực điều khiển">
+  <button class="tab" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-view="overview" tabindex="0">Tổng quan</button>
+  <button class="tab" role="tab" id="tab-modules" aria-controls="panel-modules" aria-selected="false" data-view="modules" tabindex="-1">Module <span class="tab-count" id="module-count">—</span></button>
+  <button class="tab" role="tab" id="tab-profiles" aria-controls="panel-profiles" aria-selected="false" data-view="profiles" tabindex="-1">Profile</button>
+  <button class="tab" role="tab" id="tab-backups" aria-controls="panel-backups" aria-selected="false" data-view="backups" tabindex="-1">Sao lưu</button>
+  <button class="tab" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" data-view="log" tabindex="-1">Nhật ký</button>
+</nav>
+
+<main id="main" class="main">
+  <div class="banner banner-warn" id="elevation-banner" hidden>
+    <strong>Chưa có quyền Administrator.</strong>
+    <span>Bạn chỉ xem được trạng thái. Hãy đóng cửa sổ này và chạy <code>web\start-web.ps1</code> để nâng quyền.</span>
+  </div>
+
+  <div class="banner banner-error" id="error-banner" hidden>
+    <strong>Không tải được trạng thái.</strong>
+    <span id="error-text"></span>
+  </div>
+
+  <section class="view" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
+    <div class="overview-grid">
+      <article class="panel readiness" aria-labelledby="readiness-title">
+        <header class="panel-head">
+          <p class="eyebrow">01 / SYSTEM READINESS</p>
+          <h2 class="panel-title" id="readiness-title">Điểm tối ưu độ trễ</h2>
+          <p class="panel-sub">Chấm từ trạng thái registry và thiết bị thật. Không có điểm sàn, không có trần bản Free.</p>
+        </header>
+        <div class="readiness-body">
+          <div class="score-ring" id="score-ring">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <circle class="ring-track" cx="80" cy="80" r="62"></circle>
+              <circle class="ring-value" id="ring-value" cx="80" cy="80" r="62"></circle>
+            </svg>
+            <div class="score-readout">
+              <span class="score-number" id="score-number">—</span>
+              <span class="score-denom">/ 100</span>
+            </div>
+          </div>
+          <div class="readiness-copy">
+            <p class="grade" id="score-grade">Đang đọc trạng thái…</p>
+            <p class="score-time" id="score-time"></p>
+            <div class="quick-apply">
+              <div>
+                <p class="quick-label">Profile đề xuất</p>
+                <p class="quick-value" id="recommended-profile">—</p>
+              </div>
+              <button class="btn btn-primary" type="button" id="quick-apply-btn" data-action="apply-recommended" disabled>
+                Áp dụng ngay
+              </button>
+            </div>
+          </div>
+        </div>
+        <ul class="check-list" id="check-list" aria-label="Năm hạng mục độ trễ"></ul>
+      </article>
+
+      <article class="panel system-panel" aria-labelledby="system-title">
+        <header class="panel-head">
+          <p class="eyebrow">02 / MACHINE</p>
+          <h2 class="panel-title" id="system-title">Cấu hình hiện tại</h2>
+        </header>
+        <dl class="fact-list" id="fact-list"></dl>
+        <div class="panel-note" id="device-note"></div>
+      </article>
+    </div>
+
+    <article class="panel capabilities" aria-labelledby="cap-title">
+      <header class="panel-head">
+        <p class="eyebrow">03 / UNLOCKED</p>
+        <h2 class="panel-title" id="cap-title">Toàn bộ năng lực đã mở</h2>
+        <p class="panel-sub">Không còn license, không còn chặn theo profile hay phiên bản Windows.</p>
+      </header>
+      <ul class="cap-list" id="cap-list"></ul>
+    </article>
+  </section>
+
+  <section class="view" id="panel-modules" role="tabpanel" aria-labelledby="tab-modules" data-panel="modules" hidden>
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">04 / MODULE CATALOG</p>
+        <h2 class="section-title">Áp dụng từng module</h2>
+        <p class="section-sub" id="module-summary">Đang tải danh mục…</p>
+      </div>
+      <div class="module-tools">
+        <div class="field">
+          <label class="field-label" for="module-profile">Áp dụng theo profile</label>
+          <select class="input" id="module-profile">
+            <option value="Balanced">Balanced</option>
+            <option value="Competitive" selected>Competitive</option>
+            <option value="Extreme">Extreme</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="module-search">Tìm module</label>
+          <input class="input" id="module-search" type="search" placeholder="cpu, mạng, timer…" autocomplete="off">
+        </div>
+      </div>
+    </header>
+    <div class="module-grid" id="module-grid"></div>
+    <p class="empty" id="module-empty" hidden>Không có module nào khớp từ khóa.</p>
+  </section>
+
+  <section class="view" id="panel-profiles" role="tabpanel" aria-labelledby="tab-profiles" data-panel="profiles" hidden>
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">05 / PROFILES</p>
+        <h2 class="section-title">Chạy toàn bộ 22 module</h2>
+        <p class="section-sub">Mỗi lần áp dụng đều tạo snapshot trong <code>backup\</code> trước khi thay đổi.</p>
+      </div>
+    </header>
+
+    <div class="panel override-panel">
+      <div class="override-copy">
+        <h3 class="mini-title">Ghi đè khi áp dụng</h3>
+        <p class="panel-sub">Mặc định bám theo JSON của profile. Chỉ đổi khi bạn muốn thử một tham số khác.</p>
+      </div>
+      <div class="override-fields">
+        <div class="field">
+          <label class="field-label" for="ov-msi">MSI mode cho GPU</label>
+          <select class="input" id="ov-msi">
+            <option value="auto">Theo profile</option>
+            <option value="on">Bật</option>
+            <option value="off">Tắt</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ov-vbs">VBS / Memory Integrity</label>
+          <select class="input" id="ov-vbs">
+            <option value="auto">Theo profile</option>
+            <option value="on">Tắt (giảm bảo mật)</option>
+            <option value="off">Giữ nguyên</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-grid" id="profile-grid"></div>
+  </section>
+
+  <section class="view" id="panel-backups" role="tabpanel" aria-labelledby="tab-backups" data-panel="backups" hidden>
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">06 / SNAPSHOTS</p>
+        <h2 class="section-title">Sao lưu &amp; khôi phục</h2>
+        <p class="section-sub">Khôi phục sẽ ghi lại registry và dịch vụ từ snapshot. Không thể hoàn tác thao tác khôi phục.</p>
+      </div>
+      <button class="btn btn-ghost" type="button" data-action="refresh">Quét lại</button>
+    </header>
+    <div class="backup-list" id="backup-list"></div>
+    <div class="empty-state" id="backup-empty" hidden>
+      <svg class="empty-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM7 4h10v3M9 12h6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      <h3>Chưa có bản sao lưu</h3>
+      <p>Snapshot được tạo tự động ở lần áp dụng profile hoặc module đầu tiên.</p>
+    </div>
+  </section>
+
+  <section class="view" id="panel-log" role="tabpanel" aria-labelledby="tab-log" data-panel="log" hidden>
+    <header class="section-head">
+      <div>
+        <p class="eyebrow">07 / ACTIVITY LOG</p>
+        <h2 class="section-title">Nhật ký hệ thống</h2>
+        <p class="section-sub" id="log-path">—</p>
+      </div>
+      <div class="log-tools">
+        <label class="field-label" for="log-lines">Số dòng</label>
+        <select class="input input-compact" id="log-lines">
+          <option value="100">100</option>
+          <option value="200" selected>200</option>
+          <option value="400">400</option>
+        </select>
+        <button class="btn btn-ghost" type="button" data-action="load-log">Tải lại</button>
+      </div>
+    </header>
+    <pre class="log-view" id="log-view" tabindex="0">Đang tải nhật ký…</pre>
+  </section>
+</main>
+
+<footer class="footer">
+  <span>Valorant Optimize 1.2.0 — Full Access</span>
+  <span class="footer-sep" aria-hidden="true">/</span>
+  <span>API cục bộ, không gửi dữ liệu ra ngoài</span>
+  <span class="footer-spacer"></span>
+  <button class="btn btn-danger-ghost" type="button" data-action="shutdown">Tắt server</button>
+</footer>
+
+<div class="runbar" id="runbar" hidden aria-live="polite">
+  <div class="runbar-status">
+    <span class="spinner" id="run-spinner" aria-hidden="true"></span>
+    <div>
+      <p class="runbar-title" id="run-title">Đang chạy…</p>
+      <p class="runbar-message" id="run-message"></p>
+    </div>
+  </div>
+  <div class="runbar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="run-track">
+    <div class="runbar-fill" id="run-fill"></div>
+  </div>
+  <span class="runbar-percent" id="run-percent">0%</span>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-body">
+    <p class="eyebrow" id="modal-eyebrow">XÁC NHẬN</p>
+    <h2 class="modal-title" id="modal-title">Tiêu đề</h2>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" type="button" id="modal-cancel">Hủy</button>
+      <button class="btn btn-primary" type="button" id="modal-confirm">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p class="banner banner-warn">Web UI cần JavaScript. Mọi thao tác vẫn có thể làm trong menu PowerShell.</p>
+</noscript>
+
+<script src="/app.js"></script>
+</body>
+</html>

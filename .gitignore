@@ -1,0 +1,25 @@
+# Logs and runtime data
+logs/
+backup/
+test_install/
+*.log
+
+# Editor and temporary files
+.vscode/
+*.tmp
+
+# Antigravity & Agent tools (Internal only - Never deploy)
+.agents
+.agents/
+.gemini
+.gemini/
+*ANTIGRAVITY*
+*antigravity*
+*anti_gravity*
+*AntiGravity*
+setup_antigravity*
+*.agent
+*.agents
+
+# Web UI job runtime files
+web/jobs/
