@@ -2,16 +2,21 @@
 // "Valorant Optimizer.exe" - app 1 click cho Windows (build bang csc.exe cua .NET Framework 4.x).
 //   - Chay tu thu muc du an (co web\start-web.ps1 ben canh): copy cuc bo sang %LOCALAPPDATA%\ValorantOptimizer.
 //   - Chay le (moi tai tu GitHub): tai main.zip cua repo, giai nen vao %LOCALAPPDATA%\ValorantOptimizer.
-//   - Tao shortcut Desktop + Start Menu (icon assets\app.ico), roi chay web\start-web.ps1 voi UAC.
+//   - Tao shortcut Desktop + Start Menu (icon assets\app.ico).
+//   - Server dang chay san (do cong 8686-8695): chi mo trinh duyet, KHONG hoi UAC.
+//   - Chua chay: chay web\start-web.ps1 voi UAC (runas).
 //   - --install-only: chi cai dat + tao shortcut, khong mo app (dung cho test tu dong).
+//   - --no-browser: khong mo trinh duyet / khong elevate; exit 0 neu server dang chay, 2 neu khong.
 
 using System;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
+using System.Net.Sockets;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Valorant Optimizer")]
@@ -31,9 +36,11 @@ static class Program
     private static int Main(string[] args)
     {
         bool installOnly = false;
+        bool noBrowser = false;
         for (int i = 0; i < args.Length; i++)
         {
             if (string.Equals(args[i], "--install-only", StringComparison.OrdinalIgnoreCase)) installOnly = true;
+            if (string.Equals(args[i], "--no-browser", StringComparison.OrdinalIgnoreCase)) noBrowser = true;
         }
 
         try
@@ -53,6 +60,15 @@ static class Program
             EnsureShortcuts(installedExe, installDir);
 
             if (installOnly) return 0;
+
+            // Server da chay san -> chi mo tab, khong can UAC.
+            int runningPort = FindRunningServer(8686, 10);
+            if (runningPort > 0)
+            {
+                if (!noBrowser) Process.Start("http://localhost:" + runningPort + "/");
+                return 0;
+            }
+            if (noBrowser) return 2;
 
             Launch(startWeb, installDir);
             return 0;
@@ -210,6 +226,36 @@ static class Program
             if (sc != null) Marshal.ReleaseComObject(sc);
             Marshal.ReleaseComObject(shell);
         }
+    }
+
+    private static int FindRunningServer(int basePort, int span)
+    {
+        for (int port = basePort; port < basePort + span; port++)
+        {
+            try
+            {
+                using (TcpClient client = new TcpClient())
+                {
+                    IAsyncResult ar = client.BeginConnect("127.0.0.1", port, null, null);
+                    if (!ar.AsyncWaitHandle.WaitOne(150)) continue;
+                    client.EndConnect(ar);
+                }
+
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create("http://localhost:" + port + "/");
+                req.Timeout = 1500;
+                req.ReadWriteTimeout = 1500;
+                // Proxy=null: bo qua WinINet autodetect proxy (co the cham 5-10s voi localhost).
+                req.Proxy = null;
+                using (WebResponse resp = req.GetResponse())
+                using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                {
+                    string body = sr.ReadToEnd();
+                    if (body.IndexOf("<title>Valorant Optimize", StringComparison.Ordinal) >= 0) return port;
+                }
+            }
+            catch { }
+        }
+        return 0;
     }
 
     private static void Launch(string startWeb, string installDir)
