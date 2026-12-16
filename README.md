@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="https://raw.githubusercontent.com/NamhoangAz/Valorant-Optimizer/main/assets/banner.png" alt="Valorant Optimizer Banner" width="800"/>
+  <img src=""/>
 
   # 🎮 Valorant Optimizer
 
