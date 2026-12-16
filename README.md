@@ -5,7 +5,7 @@
 
   *Bộ tối ưu hệ thống cho Valorant: TUI PowerShell + Web Control Panel.*
 
-  ![Version](https://img.shields.io/badge/version-1.2.0-blue.svg)
+  ![Version](https://img.shields.io/badge/version-1.2.1-blue.svg)
   ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
   ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
   ![PowerShell](https://img.shields.io/badge/PowerShell-5.1+-blue.svg?logo=powershell)
@@ -14,7 +14,7 @@
 
 ---
 
-## What's in 1.2.0
+## What's in 1.2.1
 
 - **App `.exe` 1 click.** `Valorant Optimizer.exe` tự cài vào `%LOCALAPPDATA%\ValorantOptimizer`, tạo icon **Valorant Optimizer** ngoài Desktop + Start Menu, xin quyền Administrator rồi mở Web Control Panel.
 - **Full Access, không tầng khoá.** 22/22 module và 3/3 profile dùng được ngay. Không license key, không validate từ xa, không cờ "VIP" ẩn trong code — đây là toàn bộ engine.

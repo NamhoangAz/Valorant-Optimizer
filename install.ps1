@@ -1,5 +1,5 @@
 ﻿# install.ps1
-# Script cai dat va khoi chay cho Valorant Optimize 1.2.0
+# Script cai dat va khoi chay cho Valorant Optimize 1.2.1
 
 # 0. Dong ong ky tu: neu khong bat UTF-8 truoc, powershell.exe 5.1 ghi chuoi qua code page OEM
 #    va moi dau tieng Viet trong banner se thanh '?'.
@@ -7,7 +7,7 @@ try { [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false) } 
 try { & chcp.com 65001 2>$null | Out-Null } catch {}
 
 Write-Host "=========================================" -ForegroundColor Cyan
-Write-Host "   VALORANT OPTIMIZE 1.2.0 INSTALLER     " -ForegroundColor Cyan -BackgroundColor Black
+Write-Host "   VALORANT OPTIMIZE 1.2.1 INSTALLER     " -ForegroundColor Cyan -BackgroundColor Black
 Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "Checking system environment..." -ForegroundColor Yellow
 

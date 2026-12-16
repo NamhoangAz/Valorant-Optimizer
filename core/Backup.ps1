@@ -146,7 +146,7 @@ function Save-BackupSession {
     
     $info = [ordered]@{
         Timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-        Version = "1.2.0"
+        Version = "1.2.1"
         Author = "VieX Studio"
     }
     $info | ConvertTo-Json -Depth 5 | Out-File -FilePath $infPath -Force -Encoding UTF8

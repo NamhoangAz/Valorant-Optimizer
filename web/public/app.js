@@ -8,10 +8,12 @@
 (function () {
   var RING_CIRCUMFERENCE = 2 * Math.PI * 62; // r = 62 trong index.html
   var POLL_INTERVAL = 800;
+  var APPLIED_KEY = 'vo.appliedModules.v1'; // localStorage: ten module da ap dung thanh cong
 
   var state = {
     data: null,
     modules: [],
+    applied: {},
     view: 'overview',
     filter: '',
     busy: false,
@@ -65,6 +67,58 @@
     if (score >= 80) return 'high';
     if (score >= 40) return 'mid';
     return 'low';
+  }
+
+  /* ------------------------------------------------- applied module marks */
+
+  function loadAppliedMap() {
+    try {
+      var raw = window.localStorage.getItem(APPLIED_KEY);
+      if (!raw) return {};
+      var list = JSON.parse(raw);
+      var map = {};
+      arr(list).forEach(function (name) {
+        if (name) map[String(name)] = true;
+      });
+      return map;
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveAppliedMap(map) {
+    try {
+      window.localStorage.setItem(APPLIED_KEY, JSON.stringify(Object.keys(map)));
+    } catch (err) {
+      /* private mode / quota: marks stay in-memory for this tab only */
+    }
+  }
+
+  // Check chan doan nao Passed thi module tuong ung duoc coi la da bat
+  // (Timer, GPU, PowerPlan, MMCSS, RAM) — phu hop voi trang thai may that.
+  function diagnosticAppliedMap(diag) {
+    var map = {};
+    arr(pick(diag, 'Checks')).forEach(function (check) {
+      if (!pick(check, 'Passed')) return;
+      var mod = pick(check, 'Module');
+      if (mod) map[String(mod)] = true;
+    });
+    return map;
+  }
+
+  function recordApplied(result, isRestore) {
+    if (isRestore) {
+      state.applied = {};
+      saveAppliedMap(state.applied);
+      return;
+    }
+    arr(pick(result, 'modules')).forEach(function (entry) {
+      var name = pick(entry, 'name');
+      if (!name) return;
+      if (pick(entry, 'ok')) state.applied[String(name)] = true;
+      else delete state.applied[String(name)];
+    });
+    saveAppliedMap(state.applied);
   }
 
   /* ----------------------------------------------------------------- api */
@@ -344,19 +398,28 @@
 
     el.moduleCount.textContent = String(state.modules.length);
 
+    var diagApplied = diagnosticAppliedMap(state.data && state.data.diagnostics);
+    function isApplied(name) {
+      return Boolean(diagApplied[name] || state.applied[name]);
+    }
+
     var risks = { low: 0, medium: 0, high: 0 };
+    var appliedCount = 0;
     state.modules.forEach(function (mod) {
       var key = str(pick(mod, 'Risk'), 'low').toLowerCase();
       if (risks[key] !== undefined) risks[key] += 1;
+      if (isApplied(str(pick(mod, 'Name')))) appliedCount += 1;
     });
     el.moduleSummary.textContent = state.modules.length +
-      ' module đang mở · ' + risks.low + ' thấp · ' + risks.medium + ' vừa · ' + risks.high + ' cao';
+      ' module đang mở · ' + risks.low + ' thấp · ' + risks.medium + ' vừa · ' + risks.high + ' cao' +
+      ' · ' + appliedCount + ' đã bật';
 
     el.moduleGrid.innerHTML = modules.map(function (mod) {
       var name = str(pick(mod, 'Name'));
       var meta = riskMeta(pick(mod, 'Risk'));
+      var applied = isApplied(name);
       return '' +
-        '<article class="module-card">' +
+        '<article class="module-card"' + (applied ? ' data-applied="true"' : '') + '>' +
           '<div class="module-top">' +
             '<div>' +
               '<p class="module-name">' + escapeHtml(pick(mod, 'Title')) + '</p>' +
@@ -368,7 +431,10 @@
           '</div>' +
           '<p class="module-desc">' + escapeHtml(pick(mod, 'Description')) + '</p>' +
           '<div class="module-foot">' +
-            '<span class="module-cat">' + escapeHtml(pick(mod, 'Category')) + '</span>' +
+            '<div class="module-foot-tags">' +
+              '<span class="module-cat">' + escapeHtml(pick(mod, 'Category')) + '</span>' +
+              (applied ? '<span class="module-badge">Đã bật</span>' : '') +
+            '</div>' +
             '<button class="btn btn-sm" type="button" data-action="apply-module" data-module="' + escapeHtml(name) + '">Áp dụng</button>' +
           '</div>' +
         '</article>';
@@ -511,7 +577,7 @@
       return;
     }
     setBusy(true);
-    state.job = { active: true, id: null, title: title };
+    state.job = { active: true, id: null, title: title, restore: path === '/api/restore' };
     showRunbar(title, 'Đang khởi động tiến trình…', 0, 'running');
     try {
       var res = await api(path, { method: 'POST', body: payload });
@@ -558,6 +624,7 @@
             var names = failures.slice(0, 4).map(function (entry) { return entry.name; }).join(', ');
             toast('Module chưa đạt: ' + names + (failures.length > 4 ? '…' : ''), 'warn');
           }
+          recordApplied(result, Boolean(state.job.restore));
           await loadState(true);
           if (state.view === 'log') loadLog();
         } else if (job.status === 'stale') {
@@ -791,6 +858,7 @@
   function boot() {
     cache();
     bind();
+    state.applied = loadAppliedMap();
     setView('overview');
     setBusy(true);
     loadState(false).finally(function () { setBusy(false); });

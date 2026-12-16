@@ -1,5 +1,5 @@
 ﻿# web/server.ps1
-# Local HTTP control surface cho Valorant Optimize 1.2.0.
+# Local HTTP control surface cho Valorant Optimize 1.2.1.
 # Chỉ bind loopback, xác thực bằng cookie SameSite=Strict + kiểm tra Origin.
 # Mọi thao tác thay đổi hệ thống chạy trong worker.ps1 (tiến trình con) để lỗi
 # của một module không kéo sập server.
@@ -187,7 +187,7 @@ function Get-StatePayload {
         }
 
     return [pscustomobject]@{
-        version            = "1.2.0"
+        version            = "1.2.1"
         edition            = "Full Access"
         elevated           = [bool]$script:IsElevated
         recommendedProfile = $recommended
@@ -511,7 +511,7 @@ try {
 
 Write-Host ""
 Write-Host "  ============================================================" -ForegroundColor DarkGray
-Write-Host "   VALORANT OPTIMIZE 1.2.0 — WEB CONTROL" -ForegroundColor Cyan
+Write-Host "   VALORANT OPTIMIZE 1.2.1 — WEB CONTROL" -ForegroundColor Cyan
 Write-Host "  ============================================================" -ForegroundColor DarkGray
 Write-Host "   URL      : http://localhost:$boundPort/" -ForegroundColor Green
 Write-Host "   Admin    : $($script:IsElevated)" -ForegroundColor $(if ($script:IsElevated) { "Green" } else { "Yellow" })

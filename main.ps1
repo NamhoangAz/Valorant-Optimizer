@@ -1,5 +1,5 @@
 ﻿# main.ps1
-# Main Entrypoint cho Valorant Optimize v1.2.0
+# Main Entrypoint cho Valorant Optimize v1.2.1
 
 # 0. Xac dinh duong dan tuyet doi va thu muc lam viec
 $scriptPath = $PSCommandPath
@@ -557,7 +557,7 @@ function Show-AboutPage {
     Draw-HorizontalLine 28 3 85 "-" "Gray"
     
     Move-Cursor 30 6
-    Write-Ansi "[*] Valorant Optimize 1.2.0" -Color "BrightWhite" -Bold
+    Write-Ansi "[*] Valorant Optimize 1.2.1" -Color "BrightWhite" -Bold
     Move-Cursor 30 8
     Write-Ansi "- Author: " -Color "Gray" -NoNewLine
     Write-Ansi "VieX Digital & VieX Studio" -Color "BrightCyan" -Bold

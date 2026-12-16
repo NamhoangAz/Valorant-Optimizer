@@ -1,5 +1,5 @@
 ﻿# modules/GPU.ps1
-# Module tối ưu GPU cho Valorant Optimize 1.2.0
+# Module tối ưu GPU cho Valorant Optimize 1.2.1
 
 function Check-GPU {
     Write-Log "Kiểm tra cấu hình GPU hiện tại..." "INFO"

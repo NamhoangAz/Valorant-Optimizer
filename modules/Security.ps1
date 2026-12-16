@@ -1,5 +1,5 @@
 ﻿# modules/Security.ps1
-# Module cấu hình bảo mật hệ thống cho Valorant Optimize 1.2.0
+# Module cấu hình bảo mật hệ thống cho Valorant Optimize 1.2.1
 #
 # Nguyên tắc:
 #   - Windows Defender KHÔNG BAO GIỜ bị tắt.

@@ -487,6 +487,10 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--text-dim); }
   font-weight: 700;
   line-height: 1.5;
 }
+.check[data-passed="true"] {
+  border-color: rgba(88, 214, 141, 0.45);
+  background: rgba(88, 214, 141, 0.05);
+}
 .check[data-passed="true"] .check-mark { color: var(--ok); }
 .check[data-passed="false"] .check-mark { color: var(--accent); }
 
@@ -650,6 +654,15 @@ select.input {
   transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
 }
 .module-card:hover { border-color: var(--line-strong); background: var(--panel-raise); }
+.module-card[data-applied="true"] {
+  border-color: var(--ok);
+  background: linear-gradient(165deg, rgba(88, 214, 141, 0.09), var(--panel) 58%);
+  box-shadow: 0 0 0 1px rgba(88, 214, 141, 0.35), 0 0 18px rgba(88, 214, 141, 0.08);
+}
+.module-card[data-applied="true"]:hover {
+  border-color: var(--ok);
+  background: linear-gradient(165deg, rgba(88, 214, 141, 0.14), var(--panel-raise) 58%);
+}
 
 .module-top {
   display: flex;
@@ -698,12 +711,32 @@ select.input {
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
+.module-foot-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .module-cat {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-faint);
+}
+.module-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(88, 214, 141, 0.45);
+  border-radius: 999px;
+  background: rgba(88, 214, 141, 0.12);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ok);
+  white-space: nowrap;
 }
 
 .empty {
